@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Tv, ShoppingCart, CreditCard, ExternalLink, Globe, AlertCircle } from 'lucide-react';
+import { Tv, ShoppingCart, CreditCard, ExternalLink, Globe, AlertCircle, Zap, Play } from 'lucide-react';
 
 const COUNTRIES = [
   { code: 'IN', name: 'India' },
@@ -14,6 +14,103 @@ const COUNTRIES = [
   { code: 'BR', name: 'Brazil' },
   { code: 'KR', name: 'South Korea' },
 ];
+
+// ── Antigravity Prompt ────────────────────────────────────────────────────────
+const AvailabilityPrompt = ({ providers }) => {
+  const categories = [
+    {
+      key: 'flatrate',
+      label: 'Stream',
+      icon: <Play size={13} />,
+      className: 'ag-badge ag-badge--stream',
+    },
+    {
+      key: 'free',
+      label: 'Free',
+      icon: <Tv size={13} />,
+      className: 'ag-badge ag-badge--free',
+    },
+    {
+      key: 'rent',
+      label: 'Rent',
+      icon: <CreditCard size={13} />,
+      className: 'ag-badge ag-badge--rent',
+    },
+    {
+      key: 'buy',
+      label: 'Buy',
+      icon: <ShoppingCart size={13} />,
+      className: 'ag-badge ag-badge--buy',
+    },
+  ];
+
+  const activeCategories = categories.filter(
+    (c) => providers[c.key] && providers[c.key].length > 0
+  );
+
+  if (activeCategories.length === 0) return null;
+
+  return (
+    <div className="ag-prompt animate-fade-in">
+      <div className="ag-prompt-header">
+        <Zap size={16} className="ag-zap" />
+        <span className="ag-prompt-title">Available Now</span>
+        <a
+          href={providers.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ag-watch-btn"
+        >
+          <Play size={12} />
+          Watch Now
+        </a>
+      </div>
+
+      <div className="ag-categories">
+        {activeCategories.map((cat) => (
+          <div key={cat.key} className="ag-category-row">
+            <span className={cat.className}>
+              {cat.icon}
+              {cat.label}
+            </span>
+            <div className="ag-pills">
+              {providers[cat.key].slice(0, 6).map((p) => (
+                <a
+                  key={p.provider_id}
+                  href={providers.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ag-pill"
+                  title={`${cat.label} on ${p.provider_name}`}
+                >
+                  {p.logo_url ? (
+                    <img
+                      src={p.logo_url}
+                      alt={p.provider_name}
+                      className="ag-pill-logo"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="ag-pill-logo ag-pill-logo--placeholder">
+                      <Tv size={14} />
+                    </div>
+                  )}
+                  <span className="ag-pill-name">{p.provider_name}</span>
+                </a>
+              ))}
+              {providers[cat.key].length > 6 && (
+                <span className="ag-pill ag-pill--more">
+                  +{providers[cat.key].length - 6} more
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+// ─────────────────────────────────────────────────────────────────────────────
 
 const WatchProviders = ({ imdbId, apiBaseUrl }) => {
   const [providers, setProviders] = useState(null);
@@ -131,19 +228,25 @@ const WatchProviders = ({ imdbId, apiBaseUrl }) => {
           <span>Try selecting a different country above.</span>
         </div>
       ) : (
-        <div className="watch-providers-content">
-          {renderCategory('Stream', <Tv size={16} />, providers.flatrate, providers.link)}
-          {renderCategory('Free', <Tv size={16} />, providers.free, providers.link)}
-          {renderCategory('Rent', <CreditCard size={16} />, providers.rent, providers.link)}
-          {renderCategory('Buy', <ShoppingCart size={16} />, providers.buy, providers.link)}
+        <>
+          {/* ── Antigravity Prompt ── */}
+          <AvailabilityPrompt providers={providers} />
 
-          <p className="tmdb-attribution">
-            Streaming data provided by{' '}
-            <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>
-            {' '}via{' '}
-            <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>
-          </p>
-        </div>
+          {/* ── Full Provider Grid ── */}
+          <div className="watch-providers-content">
+            {renderCategory('Stream', <Tv size={16} />, providers.flatrate, providers.link)}
+            {renderCategory('Free', <Tv size={16} />, providers.free, providers.link)}
+            {renderCategory('Rent', <CreditCard size={16} />, providers.rent, providers.link)}
+            {renderCategory('Buy', <ShoppingCart size={16} />, providers.buy, providers.link)}
+
+            <p className="tmdb-attribution">
+              Streaming data provided by{' '}
+              <a href="https://www.justwatch.com" target="_blank" rel="noopener noreferrer">JustWatch</a>
+              {' '}via{' '}
+              <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>
+            </p>
+          </div>
+        </>
       )}
     </div>
   );
