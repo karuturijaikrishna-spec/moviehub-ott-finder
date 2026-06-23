@@ -8,7 +8,7 @@ from models import db, SearchHistory, Review
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=os.getenv("ALLOWED_ORIGINS", "*").split(","))
 
 # Database configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///movies.db'
@@ -154,4 +154,5 @@ def get_watch_providers(imdb_id):
     return jsonify(response)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    port = int(os.getenv('PORT', 5000))
+    app.run(debug=False, host='0.0.0.0', port=port)
